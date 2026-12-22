@@ -23,6 +23,18 @@ does not read `tsconfig.json`: it takes an alias such as `@/util/date`, `~lib` o
 folder. An alias that names a different path is found by Modules only, which
 reads the configuration itself.
 
+Go calls follow the rules of the language. A type or function of another package
+is only found through the import that names it, and a variable that an inner block
+declares again has its own type. A call of a method of an embedded type leads to
+the type that declares it, and Structure shows embedded types behind the name, as
+in `struct : Base`. Embedding is not inheritance, and the interfaces that a type
+satisfies are not shown. Codebase does not read `go.mod`; it matches the end of an
+import path with the folders of the project. A module in a folder with another
+name, or a `replace` directive that leads to such a folder, is therefore not
+found, and if two modules have equal folders, a call can have both as candidates.
+Variables of a package and later results of a function, such as `b` in
+`a, b := load()`, have no known type.
+
 | Language | Editor IDs and closed-file suffixes | Calls with `codebase.calls.resolver` set to `languageServer` | Program flow |
 | --- | --- | --- | --- |
 | TypeScript / JavaScript | `typescript`, `typescriptreact`, `javascript`, `javascriptreact`; `.ts`, `.tsx`, `.mts`, `.cts`, `.js`, `.jsx`, `.mjs`, `.cjs` | Built-in TypeScript and JavaScript Language Features | Built in: the TypeScript compiler shipped with VS Code, with a bundled fallback |

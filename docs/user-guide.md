@@ -38,8 +38,9 @@ Codebase can give a coding agent the same source index the diagrams use, in ever
 
 In a trusted workspace, run **Codebase: Connect Coding Agent** and choose your agent:
 
-- **Claude Code** copies a command for this project. Run it in a terminal opened in the project.
-- **Codex** copies a command that applies to all your projects.
+- **Claude Code plugin** or **Codex plugin** copies the commands that install a small local plugin. It gives the agent the tools in all your projects, with short guidance on when to use them and when a text search is better. Run the commands in a terminal and start a new session.
+- **Claude Code** copies a command that adds only the tools, for this project. Run it in a terminal opened in the project.
+- **Codex** copies a command that adds only the tools, for all your projects.
 - **Other agents** copies a JSON configuration for this project. Add it to the MCP servers of the agent.
 - **Claude Code: .mcp.json** or **Codex: .codex/config.toml** writes the project configuration file. Codebase shows the path and the change first and writes only after you confirm. The file contains paths of this computer, so keep it out of version control.
 
@@ -47,13 +48,39 @@ Recent versions of VS Code find the server by themselves in trusted workspaces. 
 
 The copied setup points to a small start file in the extension's storage, so it keeps working after an update. Restart a running agent session after you update the extension. Agents use Node.js 20 or newer from your PATH, or the editor's own runtime if there is none.
 
+### The plugins
+
+The plugin is a small directory in the extension's storage. It is written when you choose it and holds no program: it starts the same service as the other entries. To use it in Claude Code for one project only, add `--scope local` to the second command and run it in that project. If your version of Codex has no `codex plugin add`, use **Codex** instead.
+
+After an update of the extension both clients start the new version. Current versions of Claude Code also read the new guidance by themselves. Codex and older versions of Claude Code keep a copy of the guidance. For Codex, choose **Codex plugin** again and run the commands to renew it.
+
+Use one connection for each agent. If you added the tools before, remove that entry; for Claude Code, run the command in that project:
+
+```sh
+claude mcp remove codebase
+codex mcp remove codebase
+```
+
+To remove the plugin instead (add `--scope local` to the first command if you installed it for one project):
+
+```sh
+claude plugin uninstall codebase@aliot-codebase
+claude plugin marketplace remove aliot-codebase
+codex plugin remove codebase@aliot-codebase
+codex plugin marketplace remove aliot-codebase
+```
+
+If you use two editors, such as VS Code and VS Code Insiders, install the plugin from one of them. Codex asks you to remove the first one before it accepts another.
+
+### The tools
+
 | Tool | Answers |
 | --- | --- |
-| `status` | What is indexed, what is left out and why |
+| `status` | What is indexed, what is left out and why, which relations each language has, and a digest of the files |
 | `search` | Declarations by name, files by name or path, literal text |
 | `inspect` | Signature, comment, members and number of callers |
 | `read` | Current source of a declaration or of lines, with a content hash |
-| `relations` | Direct callers, callees, members, bases, subtypes or imports |
+| `relations` | Direct callers, callees, members, bases, subtypes or imports. For TypeScript and JavaScript also references, implementations and definitions |
 | `trace` | Everything that reaches a declaration, or a call path between two |
 | `changes` | Declarations changed since a commit, and callers in unchanged files. Submodules are named, not compared |
 | `context` | Source related to a task, within a size limit |
@@ -62,15 +89,45 @@ The copied setup points to a small start file in the extension's storage, so it 
 
 The index reads saved files. It leaves out hidden files, files matched by `.gitignore`, links and files over 4 MiB. Linked Git worktrees of a repository inside the project are left out too, because they hold the same files again. It also follows `codebase.files`, `codebase.exclude`, `files.exclude` and `search.exclude` in the project's `.vscode/settings.json`, but it does not know your user settings. If that file has a syntax error or is a link, if `codebase.files` in it is invalid, or if its file rules have more than 2,000 patterns, no file is included and `status` says so. It indexes up to 20,000 files or 256 MiB, and every answer says when a limit was reached.
 
-The first question waits up to 25 seconds for the index. A larger project then answers `INDEX_BUILDING` with its progress, and the agent can ask again.
+Before each answer Codebase looks at all files again, so an edit you have just saved is part of the next answer. This takes a few milliseconds in a small project and about 0.05 seconds with ten thousand files on a local disk. A search for literal text reads every file and takes longer.
+
+A question waits up to 25 seconds for the index and then has 30 seconds for its answer. With `timeout_ms`, from 100 to 120,000, the agent sets one limit for both. While a larger project is still being read, the answer is `INDEX_BUILDING` with its progress. An answer that takes longer than its limit is `TIME_LIMIT`, and `BUSY` means that other calls used up the time. Text search returns what it has found so far, normally after 3 seconds, and goes on with a cursor. `status` answers after one second at the latest unless you give it more time.
 
 Facts about your files, such as names and positions, are kept in the cache directory of your system under `aliot-codebase`, never in the project. The facts of a project you have not used for 30 days are removed. **Clear Local Index Cache** does not touch this directory, but you can delete it at any time. The service uses no network and runs no project code.
 
+### Long lists
+
+A list ends at `limit`, at most 100 items, or at about 32 KB. `omitted` says how many items are missing, and `next_cursor` leads to them: repeat the call with the same arguments and `cursor` set to that value. Only `limit` and `timeout_ms` may differ. A cursor also works after a restart, in another session and in the shell, as long as the saved files are the same. After a change the answer is `SNAPSHOT_EXPIRED`, and you start again without the cursor.
+
+Text search shows up to five lines per file. `more_lines` says how many more there are, and a search with `path` set to that file shows all of them. `changes` compares 300 files at a time and continues with a cursor.
+
+### Several agents and your editor
+
+Each project directory has its own index, also when two Git worktrees are at the same commit. `status` names the directory and a `digest` of the indexed files. Two agents with the same digest see the same files. Agents always see saved files. Text you have not saved shows in your diagrams only.
+
 ### What an answer means
 
-Calls are read from syntax. `candidate` means several possible targets or only a matching name. `unresolved` calls have no known target: library calls, dynamic calls or, in a list of callers, calls of the same name. A function passed as a value, such as a callback, is not a call. No callers is not proof that code is unused. References, implementations and types need a language server and are not offered. `changes` needs Git, and a repository that Git accepts as yours.
+Callers and callees are read from syntax. `candidate` means several possible targets or only a matching name. `unresolved` calls have no known target: library calls, dynamic calls or, in a list of callers, calls of the same name that the rules of the language allow. `unresolved_callers` counts these. In `trace`, `unresolved_callers_of` names later steps that have such calls, because callers and tests can be missing there. `called_through` names methods of a base or interface that something calls, because these calls can run the method too. A function passed as a value, such as a callback, is not a call. No callers is not proof that code is unused.
 
-The same tools work from a shell. Use `help` instead of a tool name to list all options:
+C has no bases and subtypes in the index. For Go they are the embedded types, not the interfaces that a type satisfies. A relation that a language does not have is answered with `UNSUPPORTED`, never with an empty list. `changes` needs Git, and a repository that Git accepts as yours.
+
+### References, implementations and definitions
+
+For TypeScript and JavaScript, `relations` also answers with the packaged TypeScript compiler. It reads the same saved files as the index and the `tsconfig.json`, `jsconfig.json` and `package.json` files of the project.
+
+- `kind=references` lists every use of a declaration: imports, exports, calls, writes, uses as a type, reads and other declarations. For a file it lists the files that import it. `of` names the base or other implementation that a use is bound to.
+- `kind=implementations` lists what implements an interface or an abstract member, and what overrides a method.
+- `kind=definitions` with a place such as `src/a.ts:12` says where each name on that line is defined.
+
+The symbol can be a place: `src/a.ts:12` means what is declared on that line, and `src/a.ts:12:8` means the name at that column. This also works for constants and variables, which `search` does not list as symbols. `read` returns the lines around such a place.
+
+Installed packages are not read. A use whose type depends on one cannot be bound, so places with the same name are listed as `unresolved`. Look at them before you rename or remove something. A member that belongs to a type of a package, such as `dispose` of `vscode.Disposable`, is not connected with the other classes that have it.
+
+The first question reads the project and can take several seconds. If it takes longer than 25 seconds, the answer is `INDEX_BUILDING`: ask again, because the work goes on. The compiler may use up to 2 GB of memory, or a third of your computer's memory if that is less, and releases it after 5 minutes without a question. `LIMIT_REACHED` means that more than 48 MiB of source belongs together or that the memory was not enough.
+
+### From a shell
+
+The same tools work from a shell. `help` lists them, and `--help` after the name of a tool lists its arguments. Put a value with spaces in quotes. A command waits up to 120 seconds, because no other call goes on with its work:
 
 ```sh
 node "/absolute/path/to/extension/dist/codebase.cjs" relations symbol=OrderService.place kind=callers
@@ -457,7 +514,7 @@ Every command below has the **Codebase:** prefix in the Command Palette.
 | **Previous Diagram** / **Next Diagram** | Navigate the session's diagram history |
 | **Clear Local Index Cache** | Delete the saved source index, a repository index when that location is selected, and the language-server call cache, then read every file again |
 | **Export Diagram** | Choose the current model/image export format and destination |
-| **Connect Coding Agent** | Copy the setup that gives a coding agent the source index, or write a project configuration file after you confirm it |
+| **Connect Coding Agent** | Install a plugin for Claude Code or Codex, copy the setup that gives a coding agent the source index, or write a project configuration file after you confirm it |
 
 Impact and symbol pinning are available through contextual diagram properties; review and language-health actions remain in the diagram's bottom bar. **Show diagram** is the inline declaration action.
 

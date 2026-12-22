@@ -21,7 +21,7 @@ Open **Language health** to check available capabilities and setup guidance. The
 
 ## Explore with a coding agent
 
-Run **Codebase: Connect Coding Agent** to give Claude Code, Codex or another agent the source index of your project. Eight read-only MCP tools find declarations, read source, follow callers and compare changes, in every supported language and with VS Code closed. Answers cite file and line and say what is uncertain. See [setup, tools and limits](docs/user-guide.md#connect-a-coding-agent).
+Run **Codebase: Connect Coding Agent** to give Claude Code, Codex or another agent the source index of your project. For Claude Code and Codex it can install a small plugin that also tells the agent when to use the tools. Eight read-only MCP tools find declarations, read source, follow callers and compare changes, in every supported language and with VS Code closed. For TypeScript and JavaScript they also list references and implementations. Answers cite file and line and say what is uncertain. See [setup, tools and limits](docs/user-guide.md#connect-a-coding-agent).
 
 For TypeScript and JavaScript, the extension also includes a [shell command](docs/user-guide.md#discover-saved-code-from-a-shell) that traces an export to its imports, calls and possible tests.
 

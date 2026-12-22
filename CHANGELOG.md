@@ -2,7 +2,7 @@
 
 ## Unreleased
 
-## 0.16.0 (2026-12-22)
+## 0.16.0 (2026-12-23)
 
 - Lines are long, soft curves that keep clear of cards and frame titles. Texts sit on their own line, clear of cards and other texts; one without room appears when you point at its line. Exported images look the same.
 - The canvas fills the whole panel up to its edges. Large diagrams open at a readable size where reading starts, such as the first step of a flow or a declaration of the shown file. Fit still shows the entire diagram.
@@ -22,6 +22,10 @@
 - Call graphs find more calls: on loop elements, on the result of another call, in interpolated strings, to JSX components and through path aliases and packages of the same repository, such as `@/util/date` or `@acme/shared`. A function that calls itself has a loop.
 - Calls also reach their target through `super()` and `base`, `Outer.this` in Java and Kotlin, `super::` in Rust, named constructors in Dart, Ruby modules opened in several files and C# partial classes. With two copies of a library in a workspace, a call leads to the closest one.
 - Functions and packages of unrelated languages that share a name are no longer connected or merged.
+- Diagrams no longer connect a call to a function that only has the same name in another file. Parameters, local functions and variables hide equal names elsewhere, and a name of another TypeScript, JavaScript, Python, Rust or Dart file counts only if it is imported.
+- A type imported from a package, such as `vscode.Position`, is no longer mistaken for a class of the project with the same name.
+- More calls are found: in default values of parameters and in decorators, to functions declared inside functions, through `require` and `await import`, and on constants, destructured fields and callback parameters whose type the source states.
+- Calls in Go lead to the right declaration far more often. Codebase follows types of other packages, variables that an inner block declares again, type switches and type assertions, and methods of embedded types. Go structs and interfaces show the types they embed.
 - Structure lists enum constants, every variable of a shared declaration, PHP constructor properties, Ruby attributes and fields set in JavaScript constructors. Fields show their type as written, and C++ headers named `.h` show their classes.
 - Kotlin files are recognized without another extension. Precise Kotlin program flow works with Kotlin 2.5.0 while retaining support for 2.2.21.
 - Workspace analysis skips hidden files and folders and everything matched by `.gitignore`. Use `codebase.files` to ignore additional paths or parse only selected paths per project.
@@ -29,12 +33,15 @@
 - Large workspaces show their complete diagram much sooner, on the first read and when they are opened again. While files are read the first time, the diagram grows and the button below it shows how many have been read.
 - Workspaces whose files pass many names on, such as Rust crates with a prelude, no longer keep the editor busy for minutes or run it out of memory.
 - Closing a window during or soon after the first read keeps what has been read, so the next start does not read those files again.
-- Coding agents can use the source index with the editor closed. Eight read-only MCP tools find declarations, read source, follow callers and callees, compare changes with a commit and collect context for a task, in every supported language and with file and line references.
-- **Codebase: Connect Coding Agent** copies the setup for Claude Code, Codex or another agent, or writes a project configuration file after you confirm it. Recent versions of VS Code find the tools by themselves.
+- Coding agents can use the source index with the editor closed. Eight read-only MCP tools find declarations, read source, follow callers and callees, compare changes with a commit and collect context for a task, in every supported language and with file and line references. Every answer follows the files as they are saved, and most take less than a tenth of a second even in projects with ten thousand files.
+- For TypeScript and JavaScript, coding agents also get the references, implementations and definitions of a name from the compiler. Uses that depend on installed packages are listed separately as unresolved.
+- Long lists for coding agents can be read to the end page by page, every call can have a time limit, and the status says which relations each language has. Answers say where callers may be missing.
+- **Codebase: Connect Coding Agent** can install a small plugin for Claude Code or Codex. It connects the tools for all your projects and adds short guidance on when to use them. The command also copies the setup of the tools alone for Claude Code, Codex or another agent, or writes a project configuration file after you confirm it. Recent versions of VS Code find the tools by themselves.
 - A bundled discovery command searches saved files from any shell. It follows a TypeScript or JavaScript export through renamed imports, re-exports and path aliases to its calls and possible tests.
 - The command in the editor toolbar and the Explorer is now called **Codebase: Open File Diagrams**. Settings are grouped into Diagrams, Files and index, Program flow tools, and Calls from language servers.
 - New files appear in diagrams at once even while the workspace is being listed, and renaming, moving or deleting a folder with a dot in its name, such as `Acme.Core`, updates them. Methods of a Go or Rust type that you rename stay in workspace diagrams.
 - A Codebase command keeps a visible panel in its editor group. A diagram that is shown whole stays whole when the panel changes its size, until you move the view.
+- With calls from language servers, larger TypeScript projects are resolved quickly inside the extension: the limit of text per project is 20 instead of 16 MiB.
 - With calls from language servers, an edit no longer drops the calls between files of different TypeScript projects or the module-level calls of the edited file.
 - Diagrams stay live after you close and reopen their source file, and a chosen function stays selected after a refresh. Changes on disk are picked up even when file size and modification time match.
 - Methods named like a keyword of another language, such as `delete` or `lock` in Java and `assert` in Go, are listed and their calls are linked.

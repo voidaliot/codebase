@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512" fill="none" role="img" aria-labelledby="title description">
-  <title id="title">Aliot Codbase Marketplace icon</title>
-  <desc id="description">Marketplace icon based on the approved Aliot composition. Original star, grid, halo gaps, aura opacity, and node proportions are preserved. Codbase colors and symbol replace the SysML label.</desc>
+  <title id="title">Aliot Codebase Marketplace icon</title>
+  <desc id="description">Marketplace icon based on the approved Aliot composition. Original star, grid, halo gaps, aura opacity, and node proportions are preserved. Codebase colors and symbol replace the SysML label.</desc>
   <defs>
     <linearGradient id="north" x1="256" y1="50" x2="256" y2="230" gradientUnits="userSpaceOnUse">
       <stop stop-color="#c5b4f5"/><stop offset=".60" stop-color="#b4a0ed"/><stop offset="1" stop-color="#9e82db"/>
@@ -36,7 +36,7 @@
     <circle cx="118" cy="360" r="18" fill="#7951c3" fill-opacity=".13"/>
     <circle cx="118" cy="360" r="16" stroke="#7951c3" stroke-width="2" stroke-opacity=".6"/>
     <circle cx="118" cy="360" r="12.5" fill="url(#node)"/>
-    <g id="bottom-right-label-node" transform="translate(394 360)" aria-label="Codbase">
+    <g id="bottom-right-label-node" transform="translate(394 360)" aria-label="Codebase">
       <circle id="label-node-aura" r="62" fill="#7951c3" fill-opacity=".13"/>
       <circle id="label-node-outline" r="59" stroke="#7951c3" stroke-width="2" stroke-opacity=".6"/>
       <circle id="label-node-fill" r="54" fill="url(#node)"/>

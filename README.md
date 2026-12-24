@@ -15,13 +15,13 @@ Explore your codebase through interactive diagrams of structure, calls, program 
 
 For a single file, use the **Codebase: Open File Diagrams** icon in the editor toolbar. You can also select **Show diagram** above a declaration to open its structure or function flow beside your code.
 
-If the publisher supplies a VSIX, install it with `code --install-extension codebase-vsc-ext-0.16.0.vsix` or **Extensions: Install from VSIX…**.
+If the publisher supplies a VSIX, install it with `code --install-extension codebase-vsc-ext-0.17.0.vsix` or **Extensions: Install from VSIX…**.
 
 Open **Language health** to check available capabilities and setup guidance. The [user guide](docs/user-guide.md) walks through each feature, command and setting.
 
 ## Explore with a coding agent
 
-Run **Codebase: Connect Coding Agent** to give Claude Code, Codex or another agent the source index of your project. For Claude Code and Codex it can install a small plugin that also tells the agent when to use the tools. Eight read-only MCP tools find declarations, read source, follow callers and compare changes, in every supported language and with VS Code closed. For TypeScript and JavaScript they also list references and implementations. Answers cite file and line and say what is uncertain. See [setup, tools and limits](docs/user-guide.md#connect-a-coding-agent).
+Run **Codebase: Connect Coding Agent** to give Claude Code, Codex or another agent the source index of your project. For Claude Code and Codex it can install a small plugin that also tells the agent when to use the tools. Ten read-only MCP tools find declarations, read source, follow callers and events, tell what happens when a function runs and compare changes, in every supported language and with VS Code closed. Ask how something works, and the agent can show you a diagram of it. For TypeScript and JavaScript they also list references and implementations. Answers cite file and line and say what is uncertain. See [setup, tools and limits](docs/user-guide.md#connect-a-coding-agent).
 
 For TypeScript and JavaScript, the extension also includes a [shell command](docs/user-guide.md#discover-saved-code-from-a-shell) that traces an export to its imports, calls and possible tests.
 
@@ -60,15 +60,15 @@ Call graphs come from the source index: each call is matched to a declaration by
 
 ## Look inside a function
 
-Select a function in the **Source index**, open **Program flow**, or use a declaration's **Show diagram** link to inspect branches, loops, returns and cleanup paths. A condition is a six-sided step with its outcomes written on the lines: **[true]** in green, **[false]** in amber, **[next]** and **[done]** for loops. The main path runs straight down, and an early return stands to the right of its condition. Loops, try/catch/finally and switch statements are boxes around their bodies, and a box collapses to a single card. Pick another function of the file in the line above the diagram. Select a statement to return to its source.
+Select a function in the **Source index**, open **Program flow**, or use a declaration's **Show diagram** link to inspect branches, loops, returns and cleanup paths. A condition is a six-sided step with its outcomes written on the lines: **[true]** in green, **[false]** in amber, **[next]** and **[done]** for loops. The main path runs straight down, and an early return stands to the right of its condition. Loops, try/catch/finally and switch statements are boxes around their bodies, and a box collapses to a single card. Pick another function of the file in the toolbar. Select a statement to return to its source.
 
-When a step calls another function of your workspace, **Show called flow** draws that function's own flow inside the step, or opens it as its own diagram. Switch the flow from **Steps** to **Calls** for the function's call sequence: one lifeline per class or file and the calls in source order, up to the configured call depth.
+When a step calls another function of your workspace, **Show called flow** draws that function's own flow inside the step, or opens it as its own diagram. Switch the flow from **Steps** to **Sequence** to see how the function works together with others: one line for each module, class or function, the calls between them in order, and the conditions, loops and events on the way.
 
 [![Source code beside its program flow with a guard clause, a loop, a switch and the cleanup in finally](docs/images/04-detailed-flow.png)](docs/images/04-detailed-flow.png)
 
 *Every path through a function beside its source: the early return, the loop, the three cases and the cleanup that always runs.*
 
-Flow diagrams and call sequences describe static source paths, not a recorded run. Unsupported or approximate behavior is explained in diagram notes.
+Flow diagrams and sequences describe static source paths, not a recorded run. Unsupported or approximate behavior is explained in diagram notes.
 
 ## Save your place and share findings
 

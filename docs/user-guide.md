@@ -21,7 +21,7 @@ Open a folder or multi-root workspace, then:
 1. Open the **Codebase** icon in the Activity Bar to browse the workspace.
 2. Expand a folder, file or class and select a row to open its diagram. A function opens its own flow directly.
 3. Choose the diagram view type, or search its symbols. Select a diagram symbol or use a sidebar row's **Open Source** action to open its exact source range.
-4. Open **Language health** in the bottom bar to inspect the workspace's language capabilities.
+4. Open **Language health** at the right end of the toolbar to inspect the workspace's language capabilities.
 5. Read any **notes** beside it before interpreting missing relationships or a limited diagram.
 
 For a single file, run **Codebase: Open File Diagrams**, use the editor title diagram icon, or choose a Codebase action from the editor or Explorer context menu. A supported declaration's inline **Show diagram** link opens its own diagram: functions and methods open flow; classes and types open focused structure. The clicked declaration determines the target even when the caret is elsewhere.
@@ -82,8 +82,31 @@ If you use two editors, such as VS Code and VS Code Insiders, install the plugin
 | `read` | Current source of a declaration or of lines, with a content hash |
 | `relations` | Direct callers, callees, members, bases, subtypes or imports. For TypeScript and JavaScript also references, implementations and definitions |
 | `trace` | Everything that reaches a declaration, or a call path between two |
+| `sequence` | What happens when a function runs: its calls and theirs in order, inside the conditions, loops and early exits around them |
 | `changes` | Declarations changed since a commit, and callers in unchanged files. Submodules are named, not compared |
 | `context` | Source related to a task, within a size limit |
+| `show` | A diagram for you: a sequence, a program flow, the calls around a function, a structure, or the folders and their dependencies |
+
+These answers go beyond a list of callers:
+
+- **Conditions.** `sequence` and `trace` with `to` say under which conditions a call is made, such as `order.status !== 'paid'`. The agent does not have to read every function on the way.
+- **Messages.** `relations` with `kind=messages` connects code that no call connects: who receives an event, a command or a message, and who sends it. [Messages between modules](#messages-between-modules) says what is recognized.
+- **Folders.** `inspect` with a folder, or `.` for the project, lists the folders it uses and is used by, import cycles and broken [module rules](#review-module-boundaries).
+- **What a change brings with it.** `changes` names dependencies between folders that are new since the commit, module rules that the change breaks, and files that changed in most of the earlier commits with the same files, such as a test or a document. The counts say how strong that pattern is; it is no proof that something is missing.
+
+### Let an agent show you the code
+
+Ask how something works, for example "show me what happens when an order is submitted". The agent can answer with a diagram that is drawn from the current source, in the same form as in the panel.
+
+![The page an agent opens: a sequence between two files with its loop, its cases and the cleanup](images/12-agent-diagram.png)
+
+*A diagram from an agent: how a paid order is reserved and shipped. In a client that shows it in the chat, **Modules**, **Classes** and **Functions** change what the vertical lines stand for.*
+
+- Clients that support MCP Apps show the diagram inside the chat. Pointing at a card shows its place in the source, and a click opens it in your editor.
+- Every answer also has a link. **Open in editor** shows the live diagram in the Codebase panel. The project has to be open there, and a link only chooses a diagram: it never changes a file or a setting.
+- In a terminal the agent can open the same picture as a page in your browser. The page is one file in the cache directory of Codebase, loads nothing from the internet and stays until 40 newer ones exist.
+
+The agent gets only a short description of the diagram, not the picture. For a document or a pull request, ask it for the sequence as Mermaid text.
 
 ### What the index contains
 
@@ -104,6 +127,8 @@ Text search shows up to five lines per file. `more_lines` says how many more the
 ### Several agents and your editor
 
 Each project directory has its own index, also when two Git worktrees are at the same commit. `status` names the directory and a `digest` of the indexed files. Two agents with the same digest see the same files. Agents always see saved files. Text you have not saved shows in your diagrams only.
+
+Your agents on the same project share one index: the first one starts it, the others find it warm, and it needs its memory only once. It ends five minutes after the last agent left. If it fails, the next question starts it again. Only programs of your user can reach it. Start the server with `--own`, or set `CODEBASE_SHARED=off`, to give an agent an index of its own. On Windows, some apps from the Microsoft Store share an index only among themselves, not with agents in a terminal.
 
 ### What an answer means
 
@@ -177,12 +202,12 @@ The command reads saved files in the current directory tree, including visible u
 | Calls and impact | **Call graph**, then a selected symbol's **Properties** | Inspect discovered calls, callers/callees, neighborhoods and paths |
 | Function flow | Select a function in the **Source index**, **Show diagram**, or **Open flow** | Follow the static statement paths of a function |
 | Called flow | **Show called flow** on a flow step, or **Calls in this step** in its **Properties** | Show a called function's own flow inside the calling step, or open it as its own diagram |
-| Call sequence | **Steps / Calls** switch of a file's Program flow, or **Call sequence** in **Properties** | List a function's calls in source order with one lifeline per class or file |
+| Sequence | **Steps / Sequence** switch of a file's Program flow, or **Sequence** in **Properties** | See how modules, classes or functions work together when a function runs |
 | Complexity | Number on function cards and member rows, and in **Properties** | Spot functions with many decision points |
 | Module dependencies | **Modules** and **Module review** | Inspect imports, cycles and boundary rules in every supported language |
 | Source navigation | Symbol cards, browser, **Open in editor** and result links | Open the exact current target while preserving diagram context |
 | Search and focus | Search box and filter button | Find hidden symbols and focus matches with their neighbors |
-| Hierarchy controls | Card disclosure buttons and diagram expand/collapse toolbar controls | Change visible diagram detail while retaining the model |
+| Hierarchy controls | Card disclosure buttons and the expand and collapse controls at the bottom of the diagram | Change visible diagram detail while retaining the model |
 | Canvas arrangement | Drag, zoom, direction, arrange and fit controls | Organize the diagram for the question being investigated |
 | Source index | **Codebase** Activity Bar icon | Browse packages, types and functions without replacing or collapsing them during drilldown |
 | Properties | Right-click a symbol, or press `Shift+F10` on its focused card | Inspect source, contents and relationship previews; copy its name |
@@ -191,10 +216,10 @@ The command reads saved files in the current directory tree, including visible u
 | Git review | **Review changes → Git changes…** | Compare current included source and unsaved buffers with a local base |
 | Captured baseline | **Capture baseline / Compare baseline** | Compare the current graph with one retained local snapshot |
 | Export | Download control or **Codebase: Export Diagram** | Save complete JSON or visible/viewport SVG and PNG |
-| Language health | Bottom-bar **Language health** | Inspect separate symbol, call, statement-flow and import capabilities |
-| Coding agents | **Codebase: Connect Coding Agent** | Give an agent the source index through eight read-only tools |
+| Language health | **Language health** in the toolbar | Inspect separate symbol, call, statement-flow and import capabilities |
+| Coding agents | **Codebase: Connect Coding Agent** | Give an agent the source index through ten read-only tools, and let it show you diagrams |
 | Freshness and cancellation | Refresh/cancel controls and settings | Retry analysis, follow unsaved edits and stop current work |
-| Notes and counts | Bottom status bar | Read limitations and distinguish visible objects from the full model |
+| Notes and counts | **Diagram details**, the last button of the toolbar | Read limitations and distinguish visible objects from the full model |
 
 ## Choose a diagram
 
@@ -231,11 +256,19 @@ To share the index with your team, set `codebase.index.location` to `repository`
 
 Use the sidebar refresh action or **Codebase: Refresh Source Index** to read the workspace again, including when no diagram tab is open. Clicking an item after a source change opens the same declaration from the current index, even when automatic refresh is disabled. Removed or ambiguous items ask you to choose again. The same workspace exclusions and configured limits apply to the sidebar and workspace diagrams.
 
-One top toolbar presents **Structure**, **Call graph**, **Program flow** and **Modules**, followed by the file selector, **Find a symbol**, refresh and export. It stays on one row as the editor group narrows: the view tabs show icons with tooltips instead of text and counts, then the toolbar scrolls horizontally if the compact controls still cannot fit. The controls remain accessible by keyboard. Select the workspace root in the sidebar to return to the overview.
+One toolbar holds all controls of the panel, from left to right:
+
+- the file that is shown and, in Program flow, its function; choose another one there, or the whole workspace
+- the views **Structure**, **Call graph**, **Program flow** and **Modules**
+- the options of the view: **Steps** or **Sequence** in Program flow, and what the lifelines of a sequence stand for
+- **Find a symbol**, refresh and export
+- buttons that open a panel: **Review changes**, **Module review** in Modules, **Language health**, and **Diagram details** with the counts and notes of the diagram
+
+In a narrow editor group the toolbar leaves out texts step by step. The icons stay, each with its name as a tooltip, and in a very narrow group the toolbar scrolls sideways. All controls can be reached with the keyboard. Select the workspace root in the sidebar to return to the overview.
 
 Right-click a diagram symbol, or press `Shift+F10` on its focused card, to open **Properties**. It shows the selected item's source location, children, available flow action and a preview of incoming/outgoing relationships. Use **Open file diagram** on a workspace file, **Inspect control flow** on a callable, or **Copy name** when recording a finding.
 
-Expand one group with the plus on its card, or use **Expand entire hierarchy** and **Collapse entire hierarchy**. In a workspace diagram of more than 300 items the first button is **Expand one level**: each click opens more groups, the smallest first, and a message says how many larger groups stay closed. An open folder in **Call graph** and **Modules** is a frame around its contents with its name in the corner; the minus beside the name closes it again. A closed folder keeps its place on the screen. **Collapse entire hierarchy** keeps the outermost group open. **Modules** opens the largest folders by itself as long as the map stays readable; the others stay closed until you open them. Collapsed groups retain hidden descendants; connections can be redirected and combined at visible ancestors. Counts in the bottom bar distinguish visible objects from the complete current model. Workspace diagrams receive only the levels you see; the extension keeps the complete index and answers expansion from it. When expanding a group would show too many items at once, the request is refused with a message such as "Expanding src would show 25,000 items (limit 20,000). Search or expand a smaller group." Nothing is silently left out.
+Expand one group with the plus on its card, or use **Expand entire hierarchy** and **Collapse entire hierarchy**. In a workspace diagram of more than 300 items the first button is **Expand one level**: each click opens more groups, the smallest first, and a message says how many larger groups stay closed. An open folder in **Call graph** and **Modules** is a frame around its contents with its name in the corner; the minus beside the name closes it again. A closed folder keeps its place on the screen. **Collapse entire hierarchy** keeps the outermost group open. **Modules** opens the largest folders by itself as long as the map stays readable; the others stay closed until you open them. Collapsed groups retain hidden descendants; connections can be redirected and combined at visible ancestors. Counts in **Diagram details** distinguish visible objects from the complete current model. Workspace diagrams receive only the levels you see; the extension keeps the complete index and answers expansion from it. When expanding a group would show too many items at once, the request is refused with a message such as "Expanding src would show 25,000 items (limit 20,000). Search or expand a smaller group." Nothing is silently left out.
 
 Search includes hidden symbols and exposes their hierarchy paths; in workspace diagrams it is answered from the complete index and reveals matches inside collapsed groups, within the same visible limit, with a count of the matches it could not show. Press `Enter` or `Shift+Enter` in the search field, or use its next/previous buttons, to center matching symbols without opening source editors. The counter shows your position among the matches. The filter control **Focus matches and their neighbors** narrows presentation without changing the analyzed model. A search with no matches offers **Clear search** to return to ordinary browsing.
 
@@ -250,7 +283,7 @@ Each view has its own arrangement, chosen automatically:
 
 Lines are curved by default and keep clear of cards and folder names. A line that stands for several calls or imports is stronger and carries their number, such as `×3`. In a diagram with more than 40 lines, the weaker ones step back in relation to the strongest, so that the main connections are seen first. In **Modules**, `dynamic` marks an import that is loaded only when the program reaches it. Point at a line to read whether it stands for a type-only import, a re-export or a `require`. A text without room on its line also appears when you point at the line; very large diagrams show the numbers only this way. Set `codebase.diagram.edgeStyle` to `orthogonal` for right angles.
 
-If a diagram cannot use its arrangement, it uses a general arrangement with a one-line notice and keeps every card and connection. Connections update after dragging; Fit includes their outer paths. If updating connections fails, **Retry** preserves your node positions. SVG and PNG use the same settled routes, boxes, rows and flow-guard notation as the diagram.
+If a diagram cannot use its arrangement, it uses a general arrangement and keeps every card and connection. **Diagram details** says so in one line. Connections update after dragging; Fit includes their outer paths. If updating connections fails, **Retry** preserves your node positions. SVG and PNG use the same settled routes, boxes, rows and flow-guard notation as the diagram.
 
 Large diagrams use a lightweight overview at distant zoom levels, including flow boxes and sequence lifelines, and detailed cards when zoomed in. Their complete model remains available for search, source targets and complete JSON export.
 
@@ -300,7 +333,7 @@ Impact results use discovered calls in the current diagram. Dynamic, unresolved 
 
 ### Inspect function flow
 
-Select a function in the **Source index**, use **Open flow** or **Inspect control flow**, or activate its inline **Show diagram** link. The line above the diagram names the function; open that list to show another function of the same file, or switch between **Steps** and **Calls**. Statement flow can show assignments, branches, loops, selection alternatives, returns, explicit throws and cleanup paths. Nested functions have separate targets. The flow follows your edits as you type and stays on the function you chose, even when lines are inserted above it.
+Select a function in the **Source index**, use **Open flow** or **Inspect control flow**, or activate its inline **Show diagram** link. The toolbar names the function beside its file; open that list to show another function of the same file, or switch between **Steps** and **Sequence**. Statement flow can show assignments, branches, loops, selection alternatives, returns, explicit throws and cleanup paths. Nested functions have separate targets. The flow follows your edits as you type and stays on the function you chose, even when lines are inserted above it.
 
 **Show Program Flow** opens the function at the cursor. The cursor can be anywhere on the function's first line, also in its indentation. When that line contains a callback, put the cursor inside the callback to open its flow. Outside every function, you see the statements of the file itself, or the nearest function when the file only declares things there.
 
@@ -328,11 +361,42 @@ A `finally` block that runs on different ways out is drawn once for each, with a
 
 #### Called flows
 
-A step that calls a function of your workspace offers **Show called flow** on its card, or **Calls (n)** when it calls several. **Show called flow** draws the called function's own flow inside the step as a dashed box; its head's **Hide called flow** removes it again. **Properties → Calls in this step** lists each called function with **Show inside**, **Open flow** and **Call sequence**. Called flows can be nested three levels deep, at most 12 are shown at once, and together they stay within `codebase.maxNodes`; a refused request explains why. Calls in conditions and loop headers, and calls that repeat a function already shown on the same path, open as their own flow instead. A shown called flow stays while the call remains in the source and follows edits of the called function. Called flows are not kept in saved views or history, and capturing a baseline asks you to hide them first. A called flow is the called function's static flow, not a trace of that call: arguments, return values and the runtime target of dynamic calls are not followed.
+A step that calls a function of your workspace offers **Show called flow** on its card, or **Calls (n)** when it calls several. **Show called flow** draws the called function's own flow inside the step as a dashed box; its head's **Hide called flow** removes it again. **Properties → Calls in this step** lists each called function with **Show inside**, **Open flow** and **Sequence**. Called flows can be nested three levels deep, at most 12 are shown at once, and together they stay within `codebase.maxNodes`; a refused request explains why. Calls in conditions and loop headers, and calls that repeat a function already shown on the same path, open as their own flow instead. A shown called flow stays while the call remains in the source and follows edits of the called function. Called flows are not kept in saved views or history, and capturing a baseline asks you to hide them first. A called flow is the called function's static flow, not a trace of that call: arguments, return values and the runtime target of dynamic calls are not followed.
 
-#### Call sequence
+#### Sequence
 
-In a file's Program flow, switch from **Steps** to **Calls** above the diagram (or choose **Call sequence** in **Properties**) to see the selected function's calls from the source index: one lifeline per class or file, an activation bar for each call and numbered messages in source order, following called functions up to `codebase.graphDepth` levels within `codebase.maxNodes`. A function called again shows "Calls shown at step N", and recursion is marked "Recursive call" without repeating. Calls to libraries and other code outside the indexed sources are counted in a note rather than drawn, and the depth and node limits are explained when they apply. Select an activation to open its call site; **Open flow** in its **Properties** opens that function's flow. The sequence lists the calls in source order; branches and loops are not shown, and it is not a record of runtime execution order. Switch back to **Steps** for control flow; the selected function is kept.
+In a file's Program flow, switch from **Steps** to **Sequence** in the toolbar, or choose **Sequence** in **Properties**. It shows what happens between the parts of your program when the selected function runs: every vertical line is a part, every arrow is a call from one to another, and time runs from top to bottom.
+
+![A sequence between modules: what happens when an order is submitted](images/11-sequence-modules.png)
+
+*What happens between the modules when an order is submitted: a refused order ends with an error, and otherwise it is stored, paid, reserved line by line and confirmed.*
+
+Choose what the lines stand for:
+
+- **Modules**: one line for each folder. Only what crosses from one folder to another is drawn. This is the view for the big picture. Calls inside a folder are followed and appear only when they hold something of their own, such as a condition.
+- **Classes**: one line for each class, or file where there is no class.
+- **Functions**: one line for each function.
+
+Without a choice you see classes while there are at most eight of them, and otherwise modules.
+
+- A frame around arrows says when they happen: **if**, **else if** and **else**, **repeat**, **on error**, **finally** where an exit before it does not keep the calls from running, or **later, by** for a function that is given to another one. This word stands in the corner of the frame and the condition beside it. A rounded box with `return` or `throw` is an early exit of the function.
+- An arrow carries its number, the function and its arguments. A dashed arrow with an open head is a call nobody waits for, or a message.
+- Select a bar to open the place of the call. **Open flow** in its **Properties** opens the flow of the called function.
+- A function that is called again shows "Calls shown at step N", and recursion is marked.
+
+The view follows called functions up to `codebase.graphDepth` levels within `codebase.maxNodes`. Calls to libraries and other code outside the indexed sources are counted in a note. It is read from the source and not recorded from a run. For a file with statements that cannot be read, it lists the calls in source order and says so. Switch back to **Steps** for the control flow; the selected function is kept.
+
+##### Messages between modules
+
+Events, commands and messages connect parts of a program without a call. Codebase connects both ends when they name the message in the same way:
+
+| Sent | Received |
+| --- | --- |
+| `bus.emit('order.paid')`, `dispatchEvent(new CustomEvent('order.paid'))` | `bus.on('order.paid', …)`, `addEventListener('order.paid', …)`, `@bus.on("order.paid")` |
+| `postMessage({ type: 'save' })` | `if (message.type === 'save')`, `case 'save':` in a `switch` over `type` |
+| `publishEvent(new OrderPaid())`, `mediator.Publish(new OrderPaid())` | `@EventListener` methods, `Handle`, `on` and similar methods with a parameter of this type |
+
+The sequence goes on in the receiver, in the part that handles this message, and the arrow shows the name in « ». A name can also be a constant, such as `Topics.Paid`. Names that browsers and streams use themselves, such as `error` or `data`, connect nothing, and neither do names that are put together at run time. A match by name is strong evidence, but no proof. Ruby has no messages yet.
 
 Flow is static source analysis. It does not record a program run, resolve every implicit exception or model all scheduling and dynamic dispatch. Unsupported constructs and approximations appear in notes.
 
@@ -342,11 +406,11 @@ Program flow is built in for every language. For some languages an installed too
 
 ### Complexity
 
-Function, method and constructor cards in Structure and call graphs, member rows in Structure and **Properties** show a complexity number (flow steps and call-sequence activations carry no badge): one plus the decision points of the function's own body. For TypeScript and JavaScript the decision points are counted from the syntax tree: `if`, conditional expressions, `for`, `for…in`, `for…of`, `while`, `do`, each `case` (not `default`), `catch`, and the operators `&&`, `||`, `??`, `&&=`, `||=` and `??=`. Other languages count the corresponding keywords and operators from their tokens, ignoring strings and comments. Lambdas and callbacks count toward the function that contains them; named nested functions count separately. Values from 11 to 20 are shown with an outline and values from 21 with a filled badge, and the number, an accessible label and a tooltip explain the level without relying on colour. It is a count of paths in the source, not a quality verdict.
+Function, method and constructor cards in Structure and call graphs, member rows in Structure and **Properties** show a complexity number (flow steps and calls in a sequence carry no badge): one plus the decision points of the function's own body. For TypeScript and JavaScript the decision points are counted from the syntax tree: `if`, conditional expressions, `for`, `for…in`, `for…of`, `while`, `do`, each `case` (not `default`), `catch`, and the operators `&&`, `||`, `??`, `&&=`, `||=` and `??=`. Other languages count the corresponding keywords and operators from their tokens, ignoring strings and comments. Lambdas and callbacks count toward the function that contains them; named nested functions count separately. Values from 11 to 20 are shown with an outline and values from 21 with a filled badge, and the number, an accessible label and a tooltip explain the level without relying on colour. It is a count of paths in the source, not a quality verdict.
 
 ## Review module boundaries
 
-Choose **Modules**, then **Module review** in the bottom bar. The diagram shows every included file and the imports of all supported languages. An import of a file or declaration points to that file. An import of a whole package or namespace points to the files whose declarations are used, or to one file of each of its folders when no use was found. Everything outside the workspace is grouped by package.
+Choose **Modules**, then **Module review** in the toolbar. The diagram shows every included file and the imports of all supported languages. An import of a file or declaration points to that file. An import of a whole package or namespace points to the files whose declarations are used, or to one file of each of its folders when no use was found. Everything outside the workspace is grouped by package.
 
 Files of one Java, Kotlin, C# or Go package that use each other without an import are not connected in **Modules**; the call graph shows those links. Review the counts of analyzed files, files without import analysis and unresolved imports before interpreting the findings.
 
@@ -379,7 +443,7 @@ Rules apply to resolved imports between included files. External packages, unres
 Git review compares current text, including unsaved buffers, with an existing local commit or ref. It requires a trusted filesystem workspace and installed **Git 2.45 or newer** on the extension host, outside the analyzed workspace. It does not fetch objects, check out files or modify the Git index.
 
 1. Refresh the diagram so it reflects the current source.
-2. Open **Review changes** in the bottom bar and choose **Git changes…**.
+2. Open **Review changes** in the toolbar and choose **Git changes…**.
 3. Select a workspace folder if prompted, then enter a local base such as `HEAD` or another available commit/ref.
 4. Inspect changed files and their base/current line spans. Select a file to page through its hunks.
 5. Enable **Highlight current results**, then open a mapped current declaration from the results.
@@ -411,7 +475,7 @@ This compares the graph you actually captured; it does not reanalyze a Git commi
 
 ## Save views and pin symbols
 
-Run **Codebase: Save Diagram View** from the Command Palette to record the scope, diagram kind, file/function or focused structure context, expansion, direction, viewport, positions, search, match filter, whether Program flow shows **Steps** or **Calls**, and selected symbol when it can be reconciled. Called flows shown inside a flow are not saved. Enter a name in the input box; reusing a name replaces that view. Use **Codebase: Restore Diagram View** to select it later and **Codebase: Delete Saved Diagram View** to remove one.
+Run **Codebase: Save Diagram View** from the Command Palette to record the scope, diagram kind, file/function or focused structure context, expansion, direction, viewport, positions, search, match filter, whether Program flow shows **Steps** or **Sequence**, and selected symbol when it can be reconciled. Called flows shown inside a flow are not saved. Enter a name in the input box; reusing a name replaces that view. Use **Codebase: Restore Diagram View** to select it later and **Codebase: Delete Saved Diagram View** to remove one.
 
 ![The list of saved views above a call graph, and a pinned function in Properties](images/06-saved-views-pins.png)
 
@@ -441,15 +505,15 @@ Choose the top-right download control or run **Codebase: Export Diagram**. A nat
 
 Then choose a destination in VS Code's save dialog. Image export captures the diagram, not its surrounding toolbars, properties or review panels. Expand groups first if their descendants should appear in an image. JSON retains the full current model even when a presentation filter or collapsed group hides objects; configured analysis limits and provider gaps still apply.
 
-![The toolbar with views, file selection, symbol search, refresh and, at its right end, export](images/10-export-toolbar.png)
+![The toolbar with the shown file, the views, symbol search, refresh and export, and the buttons of the panels](images/10-export-toolbar.png)
 
-*Export is the last control of the toolbar.*
+*Export stands beside refresh, right of the symbol search.*
 
 SVG is self-contained and suitable for scalable documentation. PNG is limited to 8,192 pixels per side, 16 million pixels and 24 MiB. An oversized image is refused with guidance; use SVG/JSON or a smaller visible scope instead of expecting silent clipping. Exports include the diagram's labels and, in JSON, source locations. Share the chosen file through your organization's usual channels.
 
 ## Check language health
 
-Open **Language health** in the bottom bar. Structure, calls, detailed statement flow and imports have independent states:
+Open **Language health** in the toolbar. Structure, calls, detailed statement flow and imports have independent states:
 
 | State | Meaning |
 | --- | --- |
@@ -516,7 +580,7 @@ Every command below has the **Codebase:** prefix in the Command Palette.
 | **Export Diagram** | Choose the current model/image export format and destination |
 | **Connect Coding Agent** | Install a plugin for Claude Code or Codex, copy the setup that gives a coding agent the source index, or write a project configuration file after you confirm it |
 
-Impact and symbol pinning are available through contextual diagram properties; review and language-health actions remain in the diagram's bottom bar. **Show diagram** is the inline declaration action.
+Impact and symbol pinning are available through contextual diagram properties; review and language health are in the diagram's toolbar. **Show diagram** is the inline declaration action.
 
 ## Settings
 
@@ -528,8 +592,8 @@ Open VS Code Settings and search for `Codebase`, or edit the applicable settings
 | `codebase.analysis.statementFlow` | `true` | Show statements, decisions and loops in Program flow; disable to list a function's calls in source order instead. TypeScript and JavaScript always show statements |
 | `codebase.followActiveEditor` | `true` | Follow supported active editors in File scope |
 | `codebase.autoRefresh` | `true` | Update diagrams as you edit, including unsaved changes and function flow |
-| `codebase.maxNodes` | `180` | Maximum nodes in a detailed file diagram, including called flows shown inside a function flow and call sequences; allowed range 20–1,000. Workspace diagrams keep every discovered symbol and show the levels you expand |
-| `codebase.graphDepth` | `2` | Maximum call depth of a file call graph and of a call sequence; allowed range 1–4. Workspace call graphs include every discovered call without a depth limit |
+| `codebase.maxNodes` | `180` | Maximum nodes in a detailed file diagram, including called flows shown inside a function flow and sequences; allowed range 20–1,000. Workspace diagrams keep every discovered symbol and show the levels you expand |
+| `codebase.graphDepth` | `2` | Maximum call depth of a file call graph and of a sequence; allowed range 1–4. Workspace call graphs include every discovered call without a depth limit |
 | `codebase.files` | Ignore an empty list | Ignore matches or parse only matches per workspace folder |
 | `codebase.exclude` | Dependency/generated folders listed below | Additional workspace exclusion globs |
 | `codebase.maxWorkspaceFiles` | `0` | No file cap at zero; a positive cap discloses an incomplete inventory |
@@ -582,7 +646,7 @@ Dart, Ruby and PHP have no tool to configure. `codebase.codeLens.enabled` and `c
 
 ## Refresh and troubleshoot
 
-The top refresh control or **Refresh Diagrams** retries the current analysis. Automatic refresh follows edits when enabled, including unsaved buffers. Indexing progress appears in the panel; **Cancel analysis** stops current work. The status bar shows visible/total nodes, visible edges, search matches and analysis timing where available. Timings describe that analysis, not a performance guarantee.
+The top refresh control or **Refresh Diagrams** retries the current analysis. Automatic refresh follows edits when enabled, including unsaved buffers. Indexing progress appears in the panel; **Cancel analysis** stops current work. **Diagram details** shows visible and total nodes, visible connections, search matches and analysis timing where available. Timings describe that analysis, not a performance guarantee.
 
 | Symptom | Next step |
 | --- | --- |
@@ -599,7 +663,7 @@ The top refresh control or **Refresh Diagrams** retries the current analysis. Au
 | Arrangement or analysis failed | Read the panel message and notes, then retry after resolving the reported prerequisite |
 | "Expanding … would show … items" or "… relationships" | The request would show too many items or relationships at once (20,000 items or 100,000 relationships); search for what you need or expand a smaller group. JSON export still contains every item |
 | "Calls to and from other files are still being resolved" | The file diagram opened before the workspace was read completely; it fills in automatically |
-| "General arrangement" or "compact arrangement" notice | The diagram could not use its own arrangement or is very large; every card and connection is kept |
+| "General arrangement" or "compact arrangement" in **Diagram details** | The diagram could not use its own arrangement or is very large; every card and connection is kept |
 | The first start after updating reads every file again | The source index format changed; each workspace is read once again. A committed `.codebase/index.json` from an earlier version is ignored until a trusted workspace with `codebase.index.location` set to `repository` rewrites it; until it is recommitted, a fresh clone reads every file once |
 
 ## Local data and team use

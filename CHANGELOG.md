@@ -2,6 +2,19 @@
 
 ## Unreleased
 
+## 0.17.0 (2026-12-23)
+
+- All controls of a diagram are in one toolbar. It names the file and the function that are shown, and lets you choose others there. The row above the diagram and the status bar are gone, so the diagram has more room. **Review changes**, **Module review**, **Language health** and the new **Diagram details**, with counts and notes, open from the right end of the toolbar.
+- **Sequence** shows how the parts of your program work together when a function runs. Choose modules, classes or functions as the vertical lines. Conditions, loops, error handling, callbacks and early returns are frames around the calls they decide on, named in their corner, every arrow shows its arguments, and calls that nobody waits for look different. It works in all 13 languages and replaces **Calls** in Program flow.
+- Events, commands and messages now connect the code that sends them with the code that receives them, by name, constant or message type, in every language except Ruby. A sequence goes on in the receiver.
+- Coding agents can show you a diagram: a sequence, a program flow, the calls around a function, a structure, or the folders of a project. Clients with support for MCP Apps show it in the chat. In every other client the agent gives you a link that opens the live diagram in your editor, or a page for your browser.
+- Coding agents get answers that lists of callers do not give: what happens when a function runs and under which conditions, who receives a message, how folders depend on each other, and what a change brings with it, such as a new dependency, a broken module rule or a file that usually changes too.
+- Agents on the same project share one index. It is in memory once, and a second agent has its first answer at once.
+- Go imports follow `go.mod`, `go.work`, `replace` and `vendor`. Modules in folders with other names are connected, and a library is no longer taken for a folder with the same name.
+- TypeScript calls after an `instanceof` check and calls of functions in object literals lead to their declaration, and methods of a Go interface are connected only with types that have the same parameters.
+- With calls from language servers, a workspace opened through a symbolic link no longer shows calls that lead back into it from a package as calls to files outside of it.
+- The source index of each workspace is read once again after this update.
+
 ## 0.16.0 (2026-12-23)
 
 - Lines are long, soft curves that keep clear of cards and frame titles. Texts sit on their own line, clear of cards and other texts; one without room appears when you point at its line. Exported images look the same.

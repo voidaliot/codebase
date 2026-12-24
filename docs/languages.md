@@ -28,10 +28,12 @@ is only found through the import that names it, and a variable that an inner blo
 declares again has its own type. A call of a method of an embedded type leads to
 the type that declares it, and Structure shows embedded types behind the name, as
 in `struct : Base`. Embedding is not inheritance, and the interfaces that a type
-satisfies are not shown. Codebase does not read `go.mod`; it matches the end of an
-import path with the folders of the project. A module in a folder with another
-name, or a `replace` directive that leads to such a folder, is therefore not
-found, and if two modules have equal folders, a call can have both as candidates.
+satisfies are not shown. Import paths follow the `go.mod` and
+`go.work` files of the project, with `replace`, workspaces and `vendor` folders, so a
+module can lie in a folder of any name and a library is never taken for a folder that
+has the same name. A project without these files matches the end of an import path
+with its folders. A method of an interface is connected with the methods of types
+that have the same parameters.
 Variables of a package and later results of a function, such as `b` in
 `a, b := load()`, have no known type.
 

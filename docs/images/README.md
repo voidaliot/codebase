@@ -16,5 +16,7 @@ A full picture shows the whole window. A panel picture shows one panel of it at 
 | Comparison with a captured baseline | [08-captured-baseline.png](08-captured-baseline.png) | [08-baseline-review-panel.png](08-baseline-review-panel.png) |
 | Language health | [09-language-health.png](09-language-health.png) | [09-language-health-panel.png](09-language-health-panel.png) |
 | Toolbar with export | [10-export-toolbar.png](10-export-toolbar.png) | — |
+| Sequence between modules | [11-sequence-modules.png](11-sequence-modules.png) | — |
+| Diagram from a coding agent | [12-agent-diagram.png](12-agent-diagram.png) | — |
 
 The [user guide](../user-guide.md) explains each of them.
